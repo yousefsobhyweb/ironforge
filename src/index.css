@@ -1,0 +1,164 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ════════════════════════════════════════════════════════════════════════
+   SEMANTIC TOKEN LAYER
+   Define once here → use everywhere via Tailwind custom colors.
+   .dark class (injected by next-themes on <html>) flips ALL tokens.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── LIGHT MODE (default) ──────────────────────────────────────────────── */
+:root {
+  --c-bg:       #F4F1EB;   /* page background    */
+  --c-surface:  #E8E4DB;   /* card / panel bg    */
+  --c-raised:   #FFFFFF;   /* elevated surfaces  */
+  --c-border:   #CCC8BF;   /* dividers, outlines */
+  --c-body:     #1C1916;   /* primary text       */
+  --c-secondary:#6B6560;   /* secondary text     */
+  --c-accent:   #C43500;   /* primary accent     */
+  --c-accent2:  #006E9C;   /* secondary accent   */
+  --c-glow:     rgba(196,53,0,0.15);
+  --c-glow2:    rgba(0,110,156,0.12);
+
+  /* Glass effect - light */
+  --glass-bg:     rgba(255,255,255,0.55);
+  --glass-border: rgba(0,0,0,0.08);
+  --glass-blur:   16px;
+
+  /* Gradients */
+  --hero-radial: radial-gradient(ellipse 70% 60% at 75% 50%, rgba(196,53,0,0.08) 0%, transparent 70%);
+  --grid-color:  rgba(196,53,0,0.12);
+}
+
+/* ── DARK MODE ─────────────────────────────────────────────────────────── */
+html.dark {
+  --c-bg:       #0A0A0A;
+  --c-surface:  #141414;
+  --c-raised:   #1E1E1E;
+  --c-border:   #2A2A2A;
+  --c-body:     #F0EDE8;
+  --c-secondary:#6B6B6B;
+  --c-accent:   #FF4D00;
+  --c-accent2:  #00E5FF;
+  --c-glow:     rgba(255,77,0,0.15);
+  --c-glow2:    rgba(0,229,255,0.10);
+
+  --glass-bg:     rgba(30,30,30,0.60);
+  --glass-border: rgba(255,255,255,0.06);
+  --glass-blur:   16px;
+
+  --hero-radial: radial-gradient(ellipse 60% 70% at 75% 50%, rgba(255,77,0,0.12) 0%, transparent 70%);
+  --grid-color:  rgba(255,77,0,0.08);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   BASE RESET
+   ════════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background-color: var(--c-bg);
+  color: var(--c-body);
+  line-height: 1.625;
+  overflow-x: hidden;
+}
+
+/* ── Smooth theme transition on all non-canvas elements ──────────────── */
+*:not(canvas) {
+  transition:
+    background-color 0.45s ease,
+    border-color     0.45s ease,
+    color            0.35s ease,
+    box-shadow       0.45s ease,
+    opacity          0.3s ease;
+}
+/* But NOT layout/transform properties (causes jank) */
+*:not(canvas) { transition-property: background-color, border-color, color, box-shadow; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   SCROLLBAR
+   ════════════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar              { width: 5px; }
+::-webkit-scrollbar-track        { background: var(--c-bg); }
+::-webkit-scrollbar-thumb        { background: var(--c-accent); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover  { filter: brightness(1.2); }
+
+::selection { background-color: rgba(255,77,0,0.25); color: var(--c-body); }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; border-radius: 4px; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   UTILITY CLASSES
+   (Custom classes that can't be expressed with Tailwind alone)
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Glassmorphism — auto-adapts via CSS vars */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+}
+
+/* Gradient text — plasma (dark: orange, light: deep red) */
+.text-plasma-gradient {
+  background: linear-gradient(90deg, var(--c-accent), color-mix(in srgb, var(--c-accent) 60%, #FF8C42), var(--c-accent));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: textShimmer 3s ease infinite;
+}
+@keyframes textShimmer {
+  0%,100% { background-position: 0% center; }
+  50%     { background-position: 100% center; }
+}
+
+/* Scan line (hero decoration) */
+.scan-line {
+  position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--c-accent), transparent);
+  animation: scanLine 4s linear infinite;
+  pointer-events: none; opacity: 0.5;
+}
+@keyframes scanLine {
+  0%   { transform: translateY(0);     opacity: 0; }
+  10%  { opacity: 0.5; }
+  90%  { opacity: 0.5; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+/* Float animation */
+@keyframes float {
+  0%,100% { transform: translateY(0px); }
+  50%     { transform: translateY(-20px); }
+}
+
+/* Hero perspective grid */
+.hero-grid {
+  background-image:
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Section spacing */
+.section-padding { padding-top: 96px; padding-bottom: 96px; }
+@media (max-width: 768px) { .section-padding { padding-top: 64px; padding-bottom: 64px; } }
+
+.container-ironforge {
+  max-width: 1280px; margin: 0 auto;
+  padding-left: 24px; padding-right: 24px;
+}
+@media (min-width: 1024px) { .container-ironforge { padding-left: 48px; padding-right: 48px; } }
+
+canvas { display: block; }
